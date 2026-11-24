@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "python3 assets/build.py",
-    "test": "node assets/check.cjs"
+    "test": "node assets/check.cjs && node assets/check-vocab.cjs"
   },
   "devDependencies": {
     "jsdom": "24.1.3"

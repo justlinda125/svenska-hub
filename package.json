@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "build": "python3 assets/build.py",
-    "test": "node assets/check.cjs && node assets/check-vocab.cjs"
+    "test": "node assets/check.cjs && node assets/check-ms-csv.cjs && node assets/check-ms-srs.cjs && node assets/check-ms-app.cjs && node assets/check-ms-sweep.cjs && node assets/check-ms-audio.cjs && node assets/check-en.cjs min-english.html && node assets/check-ms-sweep.cjs min-english.html"
   },
   "devDependencies": {
     "jsdom": "24.1.3"
-  }
+  },
+  "description": "Min Svenska: personal Swedish learning platform built on Svenska Hub"
 }

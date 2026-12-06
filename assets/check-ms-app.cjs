@@ -4,7 +4,7 @@ const copyStore=w=>{const o={};for(let i=0;i<w.localStorage.length;i++){const k=
 (async()=>{
 // ---------- 导航 ----------
 let dom=load(),c=ctl(dom),{w}=c;
-assert.equal(c.$$('.card').length,95,'original home still default');
+assert.equal(c.$$('.card').length,95,'original home still default');assert.equal(c.$('#toast').textContent,'','no error toast on a fresh load');assert.equal(w.eval("msStore('meta')"),true);
 const navIds=c.$$('#nav [data-cat]').map(b=>b.dataset.cat);assert.deepEqual(navIds.slice(0,12),['ms-dash','ms-vocab','ms-sent','ms-art','ms-daily','ms-review','ms-mistakes','ms-stats','ms-data','home','ms-settings','courses'],'11 required entries, then original categories');
 assert(navIds.includes('saved')&&navIds.includes('books'),'original categories kept under 原版学习资源');
 for(const id of ['ms-dash','ms-vocab','ms-sent','ms-art','ms-daily','ms-review','ms-mistakes','ms-stats','ms-data','ms-settings']){c.click(`#nav [data-cat="${id}"]`);assert.equal(w.location.hash,'#category/'+id);assert(c.$('.ms .page-title,.ms h1'),id+' renders');assert(c.$(`#nav [data-cat="${id}"].active`));assert(!c.$('#nav [data-cat="books"]'),'original groups hidden inside Min Svenska')}

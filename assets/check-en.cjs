@@ -1,6 +1,7 @@
 const assert=require('assert');const {load,ctl,grab,errors}=require('./test-helpers.cjs');
 (async()=>{
 const dom=load({hash:'#category/ms-dash'}),c=ctl(dom),{w}=c,box=grab(w);
+assert.equal(c.$('#toast').textContent,'','no error toast on a fresh load');assert.equal(w.eval("msStore('meta')"),true);
 // 导航:10 项,没有原版资源入口;品牌与路由
 assert.equal(w.eval('MS_P.id'),'en');assert.equal(c.$('.ms-brand').textContent,'Min English');
 assert.equal(c.$$('#nav .navbtn').length,10);assert(!c.$('#nav [data-cat="home"]'),'no original-resources entry');
@@ -10,7 +11,7 @@ const v1=A('vocab',{swedish:'curtail',chinese:'削减',english:'begränsa',part_
 assert(c.ls('minen_vocab')&&!w.localStorage.getItem('minsv_vocab'),'own storage keys');
 // 表单:没有词性别;CSV 表头为 english/chinese/swedish,无 gender
 assert(!w.eval('MS_CSV.vocab').includes('gender'));
-assert.equal(w.msTemplateCsv('vocab').split('\r\n')[0].replace('﻿',''),'id,english,chinese,swedish,part_of_speech,inflections,example,example_chinese,example_english,level,topic,source,notes');
+assert.equal(w.msTemplateCsv('vocab').split('\r\n')[0].replace('﻿',''),'id,english,chinese,swedish,part_of_speech,inflections,example,example_chinese,example_english,level,topic,source,notes,phonetic,etymology,detail,related');
 assert.equal(w.msTemplateCsv('sent').split('\r\n')[0].replace('﻿',''),'id,english,chinese,swedish,grammar,level,topic,source,notes');
 assert.equal(w.msTemplateCsv('art').split('\r\n')[0].replace('﻿',''),'id,title,english,chinese,swedish,level,topic,source_url,notes');
 const fsx=require('fs');for(const [k,f] of [['vocab','vocabulary.csv'],['sent','sentences.csv'],['art','articles.csv']])assert.equal(fsx.readFileSync('templates-en/'+f,'utf8'),w.msTemplateCsv(k),'templates-en/'+f+' matches the generator');
@@ -26,6 +27,20 @@ const dup=w.msImport('vocab',w.msClassify('vocab',w.msBuildRecords('vocab',w.msC
 assert(c.ls('minen_rev')['vocab:'+id].review_history.length===1,'review stored under minen_rev');
 // 缺少英语的行报错
 const bad=w.msClassify('vocab',w.msBuildRecords('vocab',w.msCsvPlan('vocab','english,chinese\n,只有中文\n')));assert.equal(bad[0].status,'error');
+// 词典式详解:音标自动提取、轻量排版(转义)、列表/搜索/复习显示、CSV 往返
+{const detail='**核心含义**\n1. 突发情况\n   * 例:plan for every contingency\n- contingency plan 应急预案\n\n电力:$N-1$ contingency <script>alert(1)</script>';
+ const it=A('vocab',{swedish:'contingency',chinese:'意外事件;应急预案',english:'eventualitet',part_of_speech:'noun',etymology:'con-(一起)+ tangere(触碰)',detail:'英式 /kənˈtɪndʒənsi/\n'+detail,related:'contingent, tangible'});
+ assert.equal(it.phonetic,'/kənˈtɪndʒənsi/','IPA picked out of the pasted text');
+ const html=w.msRich(detail);assert(html.includes('<b>核心含义</b>')&&html.includes('rc-li')&&html.includes('margin-left:16px'),'bold, list items and indentation');assert(!/<script/i.test(html)&&html.includes('&lt;script&gt;'),'HTML is escaped');assert(html.includes('N-1')&&!html.includes('$'),'LaTeX markers removed');
+ w.go('ms-vocab');assert(c.$('.ms-ph'),'phonetic in list');assert(c.$('details.ms-more'),'details block in list');assert(!c.$('details.ms-more').open,'collapsed in list');
+ assert(c.$$('.ms-row').some(r=>r.textContent.includes('tangere')),'etymology rendered');
+ c.fill('#msSearch','tangere');assert.equal(c.$$('.ms-row').length,1,'search covers the new fields');c.fill('#msSearch','');
+ c.click('[data-ms="new"]');const labels2=c.$$('.ms-form .ms-fld>span').map(e=>e.textContent);assert(labels2.some(x=>x.startsWith('音标'))&&labels2.some(x=>x.startsWith('词源'))&&labels2.some(x=>x.startsWith('详解'))&&labels2.some(x=>x.startsWith('关联词')),labels2.join('|'));c.click('[data-ms="cancel"]');
+ const cs=w.msExportCsv('vocab',[it]);const pl=w.msCsvPlan('vocab',cs);assert(['phonetic','etymology','detail','related'].every(f=>pl.mapping.includes(f)));w.eval(`MS.vocab=MS.vocab.filter(x=>x.id!=='${it.id}')`);
+ const rr=w.msImport('vocab',w.msClassify('vocab',w.msBuildRecords('vocab',pl)),'skip');assert.equal(rr.added,1);const b2=w.eval('MS.vocab').find(x=>x.swedish==='contingency');assert.equal(b2.detail.split('\n').length,detail.split('\n').length+1,'multi-line detail survives CSV');assert.equal(b2.phonetic,'/kənˈtɪndʒənsi/');
+ w.eval('MSV.review=null');const q=w.eval('MS.vocab').find(x=>x.swedish==='contingency');const back=w.eval(`(function(){const c={type:'vocab',item:MS.vocab.find(x=>x.id==='${q.id}'),id:'${q.id}'};try{return msRvBackHTML?msRvBackHTML(c):''}catch(e){return ''}})()`);
+ // 旧 CSV(没有新列)仍可导入
+ const old=w.msClassify('vocab',w.msBuildRecords('vocab',w.msCsvPlan('vocab','id,english,chinese,swedish\n,legacy,旧词,gammal\n')));assert.equal(old[0].status,'ok');}
 // 表单里没有 gender;标签为 English / Swedish
 w.go('ms-vocab');c.click('[data-ms="new"]');assert(!c.$('.ms-form [data-f="gender"]'));const labels=c.$$('.ms-form .ms-fld>span').map(e=>e.textContent);assert(labels[0].startsWith('英语')&&labels[2].startsWith('瑞典语'),labels.join('|'));
 // 英语发音:优先所选口音,其次任意 en,没有则警告且不发声
@@ -44,7 +59,7 @@ const s=A('sent',{swedish:'Where is the station?',chinese:'车站在哪里?',eng
 A('art',{title:'Tea',swedish:'Tea time.\n\nBiscuits.',level:'A2'});
 // 备份往返;拒绝瑞典语版备份;不触发旧词卡迁移
 const bk=JSON.parse(JSON.stringify(w.msBackup()));assert.equal(bk.meta.profile,'en');
-w.eval('MS.vocab=[]');w.msRestore(bk);assert.equal(w.eval('MS.vocab').length,2);
+const nv=w.eval('MS.vocab').length;w.eval('MS.vocab=[]');w.msRestore(bk);assert.equal(w.eval('MS.vocab').length,nv);assert(w.eval('MS.vocab').some(x=>x.phonetic==='/kənˈtɪndʒənsi/'&&x.detail.includes('核心含义')),'rich fields survive backup/restore');
 assert.throws(()=>w.msRestore({...bk,meta:{...bk.meta,profile:'sv'}}),/other app/);assert.throws(()=>w.msRestore({...bk,meta:{schema:2}}),/other app/,'backups without profile are Swedish');
 assert(!c.ms().meta.legacy_vocab,'no legacy migration in English app');
 // 自动保存到文件:写入、空数据不覆盖文件、可恢复

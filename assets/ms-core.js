@@ -4,11 +4,12 @@ const MS_P=(typeof MS_PROFILE_ID!=='undefined'&&MS_PROFILE_ID==='en')?{id:'en',b
 const msCol=f=>MS_P.col[f]||f;
 const MS_SCHEMA=2,MS_LEVELS=['A1','A2','B1','B2','C1','C2'];
 const MS_K=Object.fromEntries(['meta','vocab','sent','art','rev','reading','settings','daily','undo'].map(k=>[k,MS_P.pfx+k]));
+const MS_XF=MS_P.id==='en'?['phonetic','etymology','detail','related']:[];
 const MS_FIELDS={
- vocab:['id','swedish','chinese','english','part_of_speech','gender','inflections','example','example_chinese','example_english','level','topic','source','notes','created_at','updated_at'],
+ vocab:['id','swedish','chinese','english','part_of_speech','gender','inflections','example','example_chinese','example_english','level','topic','source','notes',...MS_XF,'created_at','updated_at'],
  sent:['id','swedish','chinese','english','grammar','level','topic','source','notes','created_at','updated_at'],
  art:['id','title','swedish','chinese','english','level','topic','source_url','notes','created_at','updated_at']};
-const MS_CSV={vocab:MS_FIELDS.vocab.slice(0,14).filter(f=>MS_P.gender||f!=='gender'),sent:MS_FIELDS.sent.slice(0,9),art:MS_FIELDS.art.slice(0,9)};
+const MS_CSV={vocab:MS_FIELDS.vocab.slice(0,14+MS_XF.length).filter(f=>MS_P.gender||f!=='gender'),sent:MS_FIELDS.sent.slice(0,9),art:MS_FIELDS.art.slice(0,9)};
 const MS_FILE={vocab:'vocabulary.csv',sent:'sentences.csv',art:'articles.csv'};
 const MS_LONG={art:['swedish','chinese','english']};
 const MS_DEFAULTS={...(MS_P.id==='en'?{accent:'en-GB'}:{}),lang:'zh',level:'A1',minutes:20,newWords:10,newSents:5,readMinutes:10,maxReviews:100,topics:[]};
@@ -26,12 +27,15 @@ function msStr(v,max){return String(v==null?'':v).replace(/\u0000/g,'').slice(0,
 function msLevel(v){const x=String(v||'').trim().toUpperCase();return MS_LEVELS.includes(x)?x:''}
 function msGender(v){const x=String(v||'').trim().toLowerCase();return x==='en'||x==='ett'?x:''}
 function msSafeUrl(u){u=String(u||'').trim();return /^https?:\/\/[^\s<>"']+$/i.test(u)?u:''}
-function msStore(name){try{localStorage.setItem(MS_K[name],JSON.stringify(MS[name]));if(typeof msAutoSchedule==='function')msAutoSchedule();return true}catch{try{toast(msT('err.quota'))}catch{}return false}}
+function msStore(name){try{localStorage.setItem(MS_K[name],JSON.stringify(MS[name]))}catch{try{toast(msT('err.quota'))}catch{}return false}
+ try{msAutoSchedule()}catch{}
+ return true}
 function msSaveAll(){Object.keys(MS_K).forEach(msStore)}
 /* ---------- 条目清洗与校验 ---------- */
 function msClean(type,x){x=x||{};const o={};const now=msNow();
- MS_FIELDS[type].forEach(f=>{const max=f==='id'?80:(MS_LONG[type]||[]).includes(f)?300000:f==='notes'?5000:2000;o[f]=msStr(x[f],max).trim()});
+ MS_FIELDS[type].forEach(f=>{const max=f==='id'?80:f==='detail'?20000:(f==='etymology'||f==='related')?3000:(MS_LONG[type]||[]).includes(f)?300000:f==='notes'?5000:2000;o[f]=msStr(x[f],max).trim()});
  o.level=msLevel(o.level);if(type==='vocab')o.gender=msGender(o.gender);
+ if(type==='vocab'&&MS_XF.length&&!o.phonetic)o.phonetic=msExtractIpa(o.detail)||msExtractIpa(o.etymology)||'';
  o.id=o.id.replace(/[^\w\-.:]/g,'')||msUid(type[0]+'-');
  o.created_at=/^\d{4}-\d\d-\d\d/.test(x.created_at)?String(x.created_at):now;o.updated_at=/^\d{4}-\d\d-\d\d/.test(x.updated_at)?String(x.updated_at):o.created_at;
  if(type==='sent'&&x.favorite)o.favorite=true;
@@ -71,7 +75,7 @@ const MS_SAMPLE={
  vocab:[['','hej','你好','hello','interjection','','','Hej, hur mår du?','你好,你好吗?','Hello, how are you?','A1','greetings','模板示例','常用问候'],['','bok','书','book','noun','en','boken, böcker, böckerna','Jag läser en bok.','我在读一本书。','I am reading a book.','A1','school','模板示例',''],['','älska','爱','love','verb','','älskar, älskade, älskat','Jag älskar dig, "verkligen".','我爱你,"真的"。','I love you, "really".','A2','feelings','模板示例','含逗号和引号的示例']],
  sent:[['','Jag heter Anna.','我叫安娜。','My name is Anna.','heter / 现在时','A1','greetings','模板示例',''],['','Var ligger tågstationen?','火车站在哪里?','Where is the train station?','疑问句语序','A1','travel','模板示例',''],['','Jag skulle vilja ha en kopp kaffe, tack.','我想要一杯咖啡,谢谢。','I would like a cup of coffee, please.','skulle vilja','A2','café','模板示例','含逗号']],
  art:[['','Fika','Fika är en viktig del av svensk kultur.\n\nMånga svenskar tar fika flera gånger om dagen.\n\nDå dricker man kaffe och äter något sött.','Fika 是瑞典文化的重要部分。\n\n许多瑞典人每天会 fika 好几次。\n\n这时人们喝咖啡,吃点甜食。','Fika is an important part of Swedish culture.\n\nMany Swedes have fika several times a day.\n\nThen you drink coffee and eat something sweet.','A2','culture','https://sv.wikipedia.org/wiki/Fika','模板示例:段落之间空一行,三种语言的段落一一对应']]};
-if(MS_P.id==='en'){MS_SAMPLE.vocab=[['','hello','你好','hej','interjection','','Hello, how are you?','你好,你好吗?','Hej, hur mår du?','A1','greetings','模板示例','常用问候'],['','book','书','bok','noun','books','I am reading a book.','我在读一本书。','Jag läser en bok.','A1','school','模板示例','']];
+if(MS_P.id==='en'){MS_SAMPLE.vocab=[['','hello','你好','hej','interjection','','Hello, how are you?','你好,你好吗?','Hej, hur mår du?','A1','greetings','模板示例','常用问候','/həˈləʊ/','','',''],['','book','书','bok','noun','books','I am reading a book.','我在读一本书。','Jag läser en bok.','A1','school','模板示例','','/bʊk/','古英语 bōc,与 beech(山毛榉)同源:早期在山毛榉木片上刻字。','**核心含义**\n- 书;书籍\n- 账簿(books)\n- 预订(v. to book a table)\n\n**常见搭配**\n- read a book 读书\n- book a flight 订机票','booklet, bookmark, bookstore']];
  MS_SAMPLE.sent=[['','My name is Anna.','我叫安娜。','Jag heter Anna.','be 动词 / 现在时','A1','greetings','模板示例',''],['','Where is the train station?','火车站在哪里?','Var ligger tågstationen?','疑问句语序','A1','travel','模板示例',''],['','I would like a cup of coffee, please.','我想要一杯咖啡,谢谢。','Jag skulle vilja ha en kopp kaffe, tack.','would like 礼貌请求','A2','food','模板示例','']];
  MS_SAMPLE.art=[['','Tea time','Tea is an important part of British culture.\n\nMany people drink tea several times a day.\n\nThey often have a biscuit with it.','茶是英国文化的重要部分。\n\n许多人每天喝好几次茶。\n\n他们常常配一块饼干。','Te är en viktig del av brittisk kultur.\n\nMånga dricker te flera gånger om dagen.\n\nDe tar ofta en kex till.','A2','culture','','模板示例']]}
 function msTemplateCsv(type){return msCsvText(MS_CSV[type].map(msCol),MS_SAMPLE[type])}

@@ -1,0 +1,27 @@
+﻿id,english,chinese,swedish,part_of_speech,inflections,example,example_chinese,example_english,level,topic,source,notes,phonetic,etymology,detail,related
+,contingency,意外事件;应急预案;(电力)偶发故障,eventualitet,noun,contingencies,We need to plan for every possible contingency.,我们需要为每一种可能的突发情况做好计划。,,C1,electric power,词典摘录,瑞典语为建议词(可改),/kənˈtɪndʒənsi/,"con-(共同、一起)+ ting-(源自拉丁语 tangere,“接触、触碰”,同 tangible 有形的、contact 接触)+ -ency(抽象名词后缀)。
+字面逻辑:两件事物偶然碰到一起 → 偶发事件、意外情况;进一步引申为“针对偶发事件提前准备的应急预案/备用金”。","**发音**:英式、美式均为 /kənˈtɪndʒənsi/,重音在第二音节 tin。词性:名词(n.),复数 contingencies。
+
+**1. 可能发生的意外事件、突发情况**(常用复数)
+- 搭配:prepare for all contingencies(为所有突发情况做好准备)
+- 例:We need to plan for every possible contingency before launching the system.(系统上线前,我们需要为每一种可能的突发情况做好计划。)
+
+**2. 应急计划、备用措施**(常作定语)
+- 搭配:contingency plan(应急预案 / B 计划)、contingency fund / budget(应急资金 / 不可预见费)
+- 例:If the main power supply fails, our contingency plan is to switch immediately to the backup generator.(主电源故障时,我们的应急预案是立即切换到备用发电机。)
+
+**3. 电力系统 / 电网工程**
+- 偶发故障、事故状态:电网中某台发电机、变压器或输电线路突然故障退出运行。
+- contingency analysis:静态安全分析 / 预想事故分析
+- N-1 contingency:N-1 准则 / 单一故障准则(评估电网在任意单一元件故障后能否保持稳定运行)
+
+**4. 逻辑学 / 哲学 / 统计学**
+- 偶然性(与必然性 necessity 相对)
+- contingency table:列联表(分析两个分类变量之间关系的交叉表)
+
+**词形**
+- 形容词 contingent /kənˈtɪndʒənt/:be contingent on / upon sth(取决于某事、视某情况而定)
+- 作名词时,contingent 意为“代表团、(军队的)分遣队”","contingent(形容词:取决于……)
+tangible(可触摸的、切实的)
+contiguous(邻近的、接壤的)
+contact(接触)"

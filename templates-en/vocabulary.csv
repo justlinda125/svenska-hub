@@ -1,3 +1,10 @@
-﻿id,english,chinese,swedish,part_of_speech,inflections,example,example_chinese,example_english,level,topic,source,notes
-,hello,你好,hej,interjection,,"Hello, how are you?","你好,你好吗?","Hej, hur mår du?",A1,greetings,模板示例,常用问候
-,book,书,bok,noun,books,I am reading a book.,我在读一本书。,Jag läser en bok.,A1,school,模板示例,
+﻿id,english,chinese,swedish,part_of_speech,inflections,example,example_chinese,example_english,level,topic,source,notes,phonetic,etymology,detail,related
+,hello,你好,hej,interjection,,"Hello, how are you?","你好,你好吗?","Hej, hur mår du?",A1,greetings,模板示例,常用问候,/həˈləʊ/,,,
+,book,书,bok,noun,books,I am reading a book.,我在读一本书。,Jag läser en bok.,A1,school,模板示例,,/bʊk/,"古英语 bōc,与 beech(山毛榉)同源:早期在山毛榉木片上刻字。","**核心含义**
+- 书;书籍
+- 账簿(books)
+- 预订(v. to book a table)
+
+**常见搭配**
+- read a book 读书
+- book a flight 订机票","booklet, bookmark, bookstore"

@@ -1,5 +1,8 @@
 /* 语言配置:英文版(Min English)只改文字,不改逻辑。瑞典语版不受影响。 */
-Object.assign(MS_I18N,{'set.accent':['英语口音','Engelsk brytning','English accent']});
+Object.assign(MS_I18N,{'set.accent':['英语口音','Engelsk brytning','English accent'],
+'f.phonetic':['音标','Uttal','Pronunciation (IPA)'],'f.etymology':['词源与词根','Etymologi och ordrötter','Etymology & word roots'],'f.detail':['详解(义项 · 搭配 · 例句 · 专业用法)','Detaljer (betydelser · fraser · exempel)','Details (senses · collocations · examples)'],
+'f.detail_hint':['可以把词典式的整段内容直接粘贴到这里。支持 **加粗**、- 列表、1. 编号,缩进表示子项;/音标/ 会自动提取。','Klistra in en hel ordboksartikel. Stöd för **fet**, - listor och 1. numrering; /uttal/ plockas ut automatiskt.','Paste a whole dictionary-style entry. **bold**, - lists and 1. numbering work; /IPA/ is picked up automatically.'],
+'f.related':['关联词(派生 · 同源 · 近反义)','Relaterade ord','Related words'],'ui.more_detail':['词源与详解','Etymologi och detaljer','Etymology & details'],'ui.ety':['词源','Etymologi','Etymology'],'ui.rel':['关联词','Relaterade ord','Related']});
 if(MS_P.id==='en')Object.assign(MS_I18N,{
 'f.swedish':['英语','Engelska','English'],
 'f.english':['瑞典语(对照)','Svenska (jämförelse)','Swedish (reference)'],

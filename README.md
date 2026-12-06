@@ -133,3 +133,6 @@ npm test                  # 原有检查 + CSV / 复习算法 / 界面与持久�
 - **关联词**:派生词、同源词、近反义词。
 
 列表里每个词有可展开的“词源与详解”,复习翻到答案面时默认展开。CSV 在原有列后追加 `phonetic,etymology,detail,related` 四列,旧 CSV 不受影响;搜索会覆盖这些字段。示例见 `templates-en/` 和 `examples/contingency.csv`。
+
+
+**瑞典语版同样支持词典式内容(v5)**:词汇 CSV 现在是 18 列(多了 `phonetic,etymology,detail,related`)。“详解”支持表格、`#` 标题、`**粗体**`、`*斜体*`、`~~删除线~~`、`---`、`>` 引用和列表,适合放“也 / 甚至”这类辨析。旧的 14 列 CSV 仍可导入。

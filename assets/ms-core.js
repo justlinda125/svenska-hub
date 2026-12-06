@@ -4,7 +4,7 @@ const MS_P=(typeof MS_PROFILE_ID!=='undefined'&&MS_PROFILE_ID==='en')?{id:'en',b
 const msCol=f=>MS_P.col[f]||f;
 const MS_SCHEMA=2,MS_LEVELS=['A1','A2','B1','B2','C1','C2'];
 const MS_K=Object.fromEntries(['meta','vocab','sent','art','rev','reading','settings','daily','undo'].map(k=>[k,MS_P.pfx+k]));
-const MS_XF=MS_P.id==='en'?['phonetic','etymology','detail','related']:[];
+const MS_XF=['phonetic','etymology','detail','related'];
 const MS_FIELDS={
  vocab:['id','swedish','chinese','english','part_of_speech','gender','inflections','example','example_chinese','example_english','level','topic','source','notes',...MS_XF,'created_at','updated_at'],
  sent:['id','swedish','chinese','english','grammar','level','topic','source','notes','created_at','updated_at'],
@@ -72,7 +72,7 @@ function msUnguard(v){return /^'[=+\-@\t\r]/.test(v)?v.slice(1):v}
 function msCsvText(headers,rows){return '﻿'+[headers,...rows].map((r,i)=>r.map(c=>i===0?String(c):msCell(c)).join(',')).join('\r\n')+'\r\n'}
 function msExportCsv(type,items){return msCsvText(MS_CSV[type].map(msCol),items.map(it=>MS_CSV[type].map(f=>it[f]||'')))}
 const MS_SAMPLE={
- vocab:[['','hej','你好','hello','interjection','','','Hej, hur mår du?','你好,你好吗?','Hello, how are you?','A1','greetings','模板示例','常用问候'],['','bok','书','book','noun','en','boken, böcker, böckerna','Jag läser en bok.','我在读一本书。','I am reading a book.','A1','school','模板示例',''],['','älska','爱','love','verb','','älskar, älskade, älskat','Jag älskar dig, "verkligen".','我爱你,"真的"。','I love you, "really".','A2','feelings','模板示例','含逗号和引号的示例']],
+ vocab:[['','hej','你好','hello','interjection','','','Hej, hur mår du?','你好,你好吗?','Hello, how are you?','A1','greetings','模板示例','常用问候','','','',''],['','bok','书','book','noun','en','boken, böcker, böckerna','Jag läser en bok.','我在读一本书。','I am reading a book.','A1','school','模板示例','','','bok(书)与 bok(山毛榉)同形:早期的文字刻在山毛榉木片上。同源:英语 book、德语 Buch。','**核心含义**\n- 书;书籍\n\n**常见搭配**\n- läsa en bok 读书\n- boka 预订(动词,由 bok 派生)\n\n| 单数 | 复数 |\n| --- | --- |\n| en bok | böcker |','bokhylla(书架)、bokstav(字母)、boka(预订)'],['','älska','爱','love','verb','','älskar, älskade, älskat','Jag älskar dig, "verkligen".','我爱你,"真的"。','I love you, "really".','A2','feelings','模板示例','含逗号和引号的示例','','','','']],
  sent:[['','Jag heter Anna.','我叫安娜。','My name is Anna.','heter / 现在时','A1','greetings','模板示例',''],['','Var ligger tågstationen?','火车站在哪里?','Where is the train station?','疑问句语序','A1','travel','模板示例',''],['','Jag skulle vilja ha en kopp kaffe, tack.','我想要一杯咖啡,谢谢。','I would like a cup of coffee, please.','skulle vilja','A2','café','模板示例','含逗号']],
  art:[['','Fika','Fika är en viktig del av svensk kultur.\n\nMånga svenskar tar fika flera gånger om dagen.\n\nDå dricker man kaffe och äter något sött.','Fika 是瑞典文化的重要部分。\n\n许多瑞典人每天会 fika 好几次。\n\n这时人们喝咖啡,吃点甜食。','Fika is an important part of Swedish culture.\n\nMany Swedes have fika several times a day.\n\nThen you drink coffee and eat something sweet.','A2','culture','https://sv.wikipedia.org/wiki/Fika','模板示例:段落之间空一行,三种语言的段落一一对应']]};
 if(MS_P.id==='en'){MS_SAMPLE.vocab=[['','hello','你好','hej','interjection','','Hello, how are you?','你好,你好吗?','Hej, hur mår du?','A1','greetings','模板示例','常用问候','/həˈləʊ/','','',''],['','book','书','bok','noun','books','I am reading a book.','我在读一本书。','Jag läser en bok.','A1','school','模板示例','','/bʊk/','古英语 bōc,与 beech(山毛榉)同源:早期在山毛榉木片上刻字。','**核心含义**\n- 书;书籍\n- 账簿(books)\n- 预订(v. to book a table)\n\n**常见搭配**\n- read a book 读书\n- book a flight 订机票','booklet, bookmark, bookstore']];

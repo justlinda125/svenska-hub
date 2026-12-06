@@ -1,8 +1,8 @@
 /* 语言配置:英文版(Min English)只改文字,不改逻辑。瑞典语版不受影响。 */
 Object.assign(MS_I18N,{'set.accent':['英语口音','Engelsk brytning','English accent'],
-'f.phonetic':['音标','Uttal','Pronunciation (IPA)'],'f.etymology':['词源与词根','Etymologi och ordrötter','Etymology & word roots'],'f.detail':['详解(义项 · 搭配 · 例句 · 专业用法)','Detaljer (betydelser · fraser · exempel)','Details (senses · collocations · examples)'],
-'f.detail_hint':['可以把词典式的整段内容直接粘贴到这里。支持 **加粗**、- 列表、1. 编号,缩进表示子项;/音标/ 会自动提取。','Klistra in en hel ordboksartikel. Stöd för **fet**, - listor och 1. numrering; /uttal/ plockas ut automatiskt.','Paste a whole dictionary-style entry. **bold**, - lists and 1. numbering work; /IPA/ is picked up automatically.'],
-'f.related':['关联词(派生 · 同源 · 近反义)','Relaterade ord','Related words'],'ui.more_detail':['词源与详解','Etymologi och detaljer','Etymology & details'],'ui.ety':['词源','Etymologi','Etymology'],'ui.rel':['关联词','Relaterade ord','Related']});
+'f.phonetic':['音标','Uttal','Pronunciation (IPA)'],'f.etymology':['词源 · 构词 · 词根','Etymologi och ordbildning','Etymology & word formation'],'f.detail':['详解(义项 · 搭配 · 辨析 · 例句)','Detaljer (betydelser · fraser · skillnader · exempel)','Details (senses · collocations · contrasts · examples)'],
+'f.detail_hint':['可以把整段讲解直接粘贴到这里。支持 **加粗**、*斜体*、~~删除线~~、# 标题、- 列表、1. 编号、> 引用、---分隔线,以及 | 表格 |(第二行写 | --- | --- |)。/音标/ 会自动提取。','Klistra in en hel förklaring. Stöd för **fet**, *kursiv*, ~~genomstruket~~, # rubriker, listor, > citat, --- och | tabeller |. /uttal/ plockas ut automatiskt.','Paste a whole explanation. **bold**, *italic*, ~~strike~~, # headings, lists, > quotes, --- and | tables | work. /IPA/ is picked up automatically.'],
+'f.related':['关联词(派生 · 同源 · 近反义 · 易混)','Relaterade ord','Related words'],'ui.more_detail':['词源与详解','Etymologi och detaljer','Etymology & details'],'ui.ety':['词源','Etymologi','Etymology'],'ui.rel':['关联词','Relaterade ord','Related']});
 if(MS_P.id==='en')Object.assign(MS_I18N,{
 'f.swedish':['英语','Engelska','English'],
 'f.english':['瑞典语(对照)','Svenska (jämförelse)','Swedish (reference)'],

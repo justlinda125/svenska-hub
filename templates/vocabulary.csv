@@ -1,4 +1,13 @@
-﻿id,swedish,chinese,english,part_of_speech,gender,inflections,example,example_chinese,example_english,level,topic,source,notes
-,hej,你好,hello,interjection,,,"Hej, hur mår du?","你好,你好吗?","Hello, how are you?",A1,greetings,模板示例,常用问候
-,bok,书,book,noun,en,"boken, böcker, böckerna",Jag läser en bok.,我在读一本书。,I am reading a book.,A1,school,模板示例,
-,älska,爱,love,verb,,"älskar, älskade, älskat","Jag älskar dig, ""verkligen"".","我爱你,""真的""。","I love you, ""really"".",A2,feelings,模板示例,含逗号和引号的示例
+﻿id,swedish,chinese,english,part_of_speech,gender,inflections,example,example_chinese,example_english,level,topic,source,notes,phonetic,etymology,detail,related
+,hej,你好,hello,interjection,,,"Hej, hur mår du?","你好,你好吗?","Hello, how are you?",A1,greetings,模板示例,常用问候,,,,
+,bok,书,book,noun,en,"boken, böcker, böckerna",Jag läser en bok.,我在读一本书。,I am reading a book.,A1,school,模板示例,,,bok(书)与 bok(山毛榉)同形:早期的文字刻在山毛榉木片上。同源:英语 book、德语 Buch。,"**核心含义**
+- 书;书籍
+
+**常见搭配**
+- läsa en bok 读书
+- boka 预订(动词,由 bok 派生)
+
+| 单数 | 复数 |
+| --- | --- |
+| en bok | böcker |",bokhylla(书架)、bokstav(字母)、boka(预订)
+,älska,爱,love,verb,,"älskar, älskade, älskat","Jag älskar dig, ""verkligen"".","我爱你,""真的""。","I love you, ""really"".",A2,feelings,模板示例,含逗号和引号的示例,,,,

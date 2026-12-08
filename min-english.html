@@ -772,8 +772,9 @@ Object.assign(MS_I18N,{
 'as.restored':['已从文件恢复','Återställt från filen','Restored from the file'],
 'as.persist_on':['浏览器已允许持久存储。','Beständig lagring är tillåten.','Persistent storage is allowed.'],
 'as.persist_off':['浏览器没有承诺持久存储,数据可能被清理。','Webbläsaren garanterar inte beständig lagring.','The browser does not guarantee persistent storage.'],
+'as.open':['选择已有备份文件并恢复','Välj en befintlig kopia och återställ','Pick an existing backup file and restore'],'as.openhint':['词库是空的?如果你之前保存过备份文件(自动保存文件或 JSON 备份),选它就能恢复。','Tomt? Välj en tidigare sparad fil för att återställa.','Empty? Pick a file you saved earlier to restore it.'],'as.badfile':['这个文件不是有效的备份:{0}','Filen är inte en giltig kopia: {0}','This file is not a valid backup: {0}'],
 'as.nudge':['还没有开启自动保存。','Automatisk sparning är inte på.','Auto-save is not on yet.']});
-const MSAS={ok:typeof window!=='undefined'&&typeof window.showSaveFilePicker==='function',h:null,state:'off',name:'',last:null,err:'',timer:null,persist:null,file:null,mem:null};
+const MSAS={ok:typeof window!=='undefined'&&typeof window.showSaveFilePicker==='function',canOpen:typeof window!=='undefined'&&typeof window.showOpenFilePicker==='function',h:null,state:'off',name:'',last:null,err:'',timer:null,persist:null,file:null,mem:null};
 function msAsIdb(){return new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej(new Error('no idb'));const r=indexedDB.open(MS_P.pfx+'auto',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function msAsGet(){try{const db=await msAsIdb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('h');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch{return MSAS.mem}}
 async function msAsPut(h){MSAS.mem=h;try{const db=await msAsIdb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');h?tx.objectStore('kv').put(h,'h'):tx.objectStore('kv').delete('h');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch{}}
@@ -787,6 +788,11 @@ async function msAsCheck(){const h=MSAS.h;try{const txt=await(await h.getFile())
  MSAS.state='ok';await msAsWrite();return MSAS.state}
 function msAutoSchedule(){if(MSAS.state!=='ok'||!MSAS.h)return;clearTimeout(MSAS.timer);MSAS.timer=setTimeout(msAsWrite,1200)}
 async function msAsChoose(){try{const h=await window.showSaveFilePicker({suggestedName:MS_P.id==='en'?'min-english-autosave.json':'min-svenska-autosave.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});await msAsPut(h);MSAS.h=h;MSAS.name=h.name;await msAsCheck()}catch(e){if(!e||e.name!=='AbortError'){MSAS.state='err';MSAS.err=String(e&&e.message||e)}}msAsRefresh()}
+async function msAsOpen(){try{const [h]=await window.showOpenFilePicker({multiple:false,types:[{description:'JSON',accept:{'application/json':['.json']}}]});const d=JSON.parse(await(await h.getFile()).text());
+ const b=d&&d.min_svenska&&typeof d.min_svenska==='object'?d.min_svenska:(d&&Array.isArray(d.vocab)?d:null);if(!b)throw new Error('no data');msRestore(b);toast(msT('as.restored'));
+ const own=d&&(d.format==='min-svenska-autosave-v1'||d.format==='min-english-v1');
+ if(own){await msAsPut(h);MSAS.h=h;MSAS.name=h.name;MSAS.file=null;let p='prompt';try{p=await h.requestPermission({mode:'readwrite'})}catch{}if(p==='granted'){MSAS.state='ok';await msAsWrite()}else MSAS.state='needperm'}
+ render()}catch(e){if(!e||e.name!=='AbortError'){MSAS.state='err';MSAS.err=msT('as.badfile',String(e&&e.message||e));msAsRefresh()}}}
 async function msAsGrant(){try{const p=await MSAS.h.requestPermission({mode:'readwrite'});if(p==='granted')await msAsCheck()}catch(e){MSAS.err=String(e&&e.message||e);MSAS.state='err'}msAsRefresh()}
 async function msAsStop(){clearTimeout(MSAS.timer);await msAsPut(null);MSAS.h=null;MSAS.name='';MSAS.state='off';MSAS.file=null;msAsRefresh()}
 async function msAsInit(){try{if(navigator.storage&&navigator.storage.persisted){MSAS.persist=(await navigator.storage.persisted())||(navigator.storage.persist?await navigator.storage.persist():false)}}catch{}
@@ -794,15 +800,15 @@ async function msAsInit(){try{if(navigator.storage&&navigator.storage.persisted)
  if(p==='granted')await msAsCheck();else{MSAS.state='needperm'}msAsRefresh()}
 function msAutoPanelHTML(compact){const S=MSAS.state,n=esc(MSAS.name);let body='';
  if(!MSAS.ok)body=`<p class="ms-warn">${esc(msT('as.nosupport'))}</p>`;
- else if(S==='off')body=`<div class="ms-actions"><button class="btn primary" data-ms="auto-choose">${esc(msT('as.choose'))}</button></div>`;
+ else if(S==='off')body=(msAsLocal()?'':`<p class="ms-warn">${esc(msT('as.openhint'))}</p>`)+`<div class="ms-actions">${MSAS.canOpen?`<button class="btn primary" data-ms="auto-open">${esc(msT('as.open'))}</button>`:''}<button class="btn ${MSAS.canOpen?'':'primary'}" data-ms="auto-choose">${esc(msT('as.choose'))}</button></div>`;
  else if(S==='needperm')body=`<p class="ms-warn">${esc(msT('as.needperm',MSAS.name))}</p><div class="ms-actions"><button class="btn primary" data-ms="auto-grant">${esc(msT('as.grant'))}</button><button class="btn" data-ms="auto-stop">${esc(msT('as.stop'))}</button></div>`;
  else if(S==='restorable')body=`<p class="ms-warn">${esc(msT('as.restorable',MSAS.name,msAsCount(MSAS.file&&MSAS.file.min_svenska),msAsLocal()))}</p><div class="ms-actions"><button class="btn primary" data-ms="auto-restore">${esc(msT('as.restore'))}</button><button class="btn" data-ms="auto-overwrite">${esc(msT('as.overwrite'))}</button></div>`;
  else if(S==='err')body=`<p class="ms-err">${esc(msT('as.err',MSAS.err))}</p><div class="ms-actions"><button class="btn" data-ms="auto-now">${esc(msT('as.retry'))}</button><button class="btn" data-ms="auto-choose">${esc(msT('as.change'))}</button></div>`;
  else body=`<p class="ms-sub">${esc(msT('as.ok',MSAS.name))}${MSAS.last?' · '+esc(msT('as.last',MSAS.last.toTimeString().slice(0,8))):''}</p><div class="ms-actions"><button class="btn" data-ms="auto-now">${esc(msT('as.now'))}</button><button class="btn" data-ms="auto-choose">${esc(msT('as.change'))}</button><button class="btn" data-ms="auto-stop">${esc(msT('as.stop'))}</button></div>`;
- if(compact&&(S==='ok'||(S==='off'&&(!MSAS.ok||!msAsLocal()))))return '<div id="msAuto" data-compact="1" hidden></div>';
+ if(compact&&(S==='ok'||(S==='off'&&!MSAS.ok)))return '<div id="msAuto" data-compact="1" hidden></div>';
  return `<div class="panel ms-auto" id="msAuto" data-compact="${compact?1:0}"><h2>${esc(msT('as.title'))}</h2>${compact?'':`<p class="ms-sub">${esc(msT('as.desc'))}</p>`}${body}${compact?'':`<p class="ms-sub">${esc(msT(MSAS.persist?'as.persist_on':'as.persist_off'))}</p>`}</div>`}
 function msAsRefresh(){const p=document.getElementById('msAuto');if(p)p.outerHTML=msAutoPanelHTML(p.dataset.compact==='1')}
-function msAutoAction(a){if(a==='auto-choose')msAsChoose();else if(a==='auto-grant')msAsGrant();else if(a==='auto-stop')msAsStop();else if(a==='auto-now'){MSAS.state=MSAS.h?'ok':MSAS.state;msAsCheck()}
+function msAutoAction(a){if(a==='auto-choose')msAsChoose();else if(a==='auto-open')msAsOpen();else if(a==='auto-grant')msAsGrant();else if(a==='auto-stop')msAsStop();else if(a==='auto-now'){MSAS.state=MSAS.h?'ok':MSAS.state;msAsCheck()}
  else if(a==='auto-restore'&&MSAS.file){try{msRestore(MSAS.file.min_svenska);MSAS.state='ok';MSAS.file=null;toast(msT('as.restored'));msAsWrite();render()}catch(e){MSAS.err=String(e&&e.message||e);MSAS.state='err';msAsRefresh()}}
  else if(a==='auto-overwrite'){MSAS.state='ok';MSAS.file=null;msAsWrite()}}
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&MSAS.state==='ok'&&MSAS.h){clearTimeout(MSAS.timer);msAsWrite()}});

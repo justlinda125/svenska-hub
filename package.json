@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "python3 assets/build.py",
-    "test": "node assets/check.cjs && node assets/check-ms-csv.cjs && node assets/check-ms-srs.cjs && node assets/check-ms-app.cjs && node assets/check-ms-rich.cjs index.html && node assets/check-ms-sweep.cjs && node assets/check-ms-audio.cjs && node assets/check-en.cjs min-english.html && node assets/check-ms-sweep.cjs min-english.html"
+    "test": "node assets/check.cjs && node assets/check-ms-csv.cjs && node assets/check-ms-srs.cjs && node assets/check-ms-app.cjs && node assets/check-ms-rich.cjs index.html && node assets/check-ms-sync.cjs index.html && node assets/check-ms-sweep.cjs && node assets/check-ms-audio.cjs && node assets/check-en.cjs min-english.html && node assets/check-ms-sweep.cjs min-english.html"
   },
   "devDependencies": {
     "jsdom": "24.1.3"

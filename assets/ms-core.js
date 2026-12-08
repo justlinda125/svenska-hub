@@ -29,6 +29,7 @@ function msGender(v){const x=String(v||'').trim().toLowerCase();return x==='en'|
 function msSafeUrl(u){u=String(u||'').trim();return /^https?:\/\/[^\s<>"']+$/i.test(u)?u:''}
 function msStore(name){try{localStorage.setItem(MS_K[name],JSON.stringify(MS[name]))}catch{try{toast(msT('err.quota'))}catch{}return false}
  try{msAutoSchedule()}catch{}
+ try{msySchedule()}catch{}
  return true}
 function msSaveAll(){Object.keys(MS_K).forEach(msStore)}
 /* ---------- 条目清洗与校验 ---------- */

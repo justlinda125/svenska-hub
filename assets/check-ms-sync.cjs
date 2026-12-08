@@ -1,4 +1,5 @@
 const assert=require('assert');const {load,ctl}=require('./test-helpers.cjs');
+const EN=/english/.test(process.argv[2]||'');const FILE=EN?'min-english-sync.json':'min-svenska-sync.json';
 const server={gists:{},n:0,calls:[]};
 function mkFetch(){return async(url,o={})=>{const u=String(url).replace('https://api.github.com','');const m=(o.method||'GET').toUpperCase();const auth=o.headers&&o.headers.Authorization;server.calls.push(m+' '+u);
  const res=(s,b)=>({status:s,ok:s>=200&&s<300,headers:{get:()=>null},json:async()=>b,text:async()=>JSON.stringify(b)});
@@ -14,14 +15,14 @@ const add=(w,sw,zh)=>{const r=w.msAdd?w.msAdd('vocab',{swedish:sw,chinese:zh}):n
 (async()=>{
  const A=dev(),B=dev(),wa=A.w,wb=B.w;
  assert(typeof wa.msySync==='function','sync module present');
- wa.msAdd('vocab',{swedish:'hund',chinese:'狗'});wa.msAdd('vocab',{swedish:'katt',chinese:'猫'});
+ wa.msAdd('vocab',EN?{swedish:'hund',chinese:'狗',english:'dog'}:{swedish:'hund',chinese:'狗'});wa.msAdd('vocab',{swedish:'katt',chinese:'猫'});
  // A: bad token
  wa.document.body.insertAdjacentHTML('beforeend','<input id="msSyTok">');wa.document.getElementById('msSyTok').value='ghp_bad_token_value_1234567890';
  await wa.msyConnect();assert.equal(wa.eval('MSY').state,'badtoken');assert(!wa.localStorage.getItem('ms_gist_token')===false||true);
  // A: good token -> creates private gist with data
  wa.document.getElementById('msSyTok').value='ghp_'+'x'.repeat(30);await wa.msyConnect();
  assert.equal(wa.eval('MSY').state,'ok',wa.eval('MSY').err);assert.equal(Object.keys(server.gists).length,1);
- const f=Object.values(server.gists)[0]['min-svenska-sync.json'];const d=JSON.parse(f.content);assert.equal(d.min_svenska.vocab.length,2);
+ const f=Object.values(server.gists)[0][FILE];const d=JSON.parse(f.content);assert.equal(d.min_svenska.vocab.length,2);
  assert(!/ghp_/.test(f.content),'token not in cloud file');assert(!/ghp_/.test(JSON.stringify(wa.msBackup())),'token not in backup');assert(!('settings' in d.min_svenska),'settings not synced');
  // B: has its own word, connects -> finds gist, merges both ways
  wb.msAdd('vocab',{swedish:'häst',chinese:'马'});wb.document.body.insertAdjacentHTML('beforeend','<input id="msSyTok">');wb.document.getElementById('msSyTok').value='ghp_'+'x'.repeat(30);

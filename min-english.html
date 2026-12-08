@@ -855,7 +855,7 @@ async function msySync(manual){if(MSY.busy||!MSY.tok)return;if(!manual&&typeof c
   if(!id){id=await msyFind();if(id){remote=await msyRead(id)}}
   const local=msBackup();let merged=local;
   if(remote){const rb={...remote,vocab:remote.vocab,rev:remote.rev};merged=msyMerge(local,rb);
-   if(msySig(merged)!==msySig(local)){MSY.applying=true;try{msRestore({...merged,settings:MS.settings,daily:MS.daily,meta:MS.meta})}finally{MSY.applying=false}try{msRender()}catch{}}}
+   if(msySig(merged)!==msySig(local)){MSY.applying=true;try{msRestore({...merged,settings:MS.settings,daily:MS.daily,meta:{...MS.meta,profile:MS_P.id}})}finally{MSY.applying=false}try{msRender()}catch{}}}
   if(!id){const g=await msyApi('/gists',{method:'POST',body:JSON.stringify({description:MS_P.brand+' sync data (private)',public:false,files:{[MSY_FILE]:{content:msyPayload(merged)}}})});id=g.id}
   else if(!remote||msySig(merged)!==msySig(remote)){await msyApi('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[MSY_FILE]:{content:msyPayload(merged)}}})})}
   MSY.gist=id;msyLs(MSY_GK,id);MSY.last=new Date();msyLs(MSY_LK,MSY.last.toISOString());MSY.state='ok';MSY.err='';if(manual)toast(msT('sy.done'))}

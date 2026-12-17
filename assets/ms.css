@@ -58,3 +58,5 @@ body[data-profile="en"] .top .actions{margin-left:auto}body[data-profile="en"] .
 .br-mean{font-size:clamp(18px,3.6vw,22px);margin:12px 0;line-height:1.55}.br-sec{margin:12px 0;padding-top:10px;border-top:1px dashed var(--line)}.br-sec>b{display:block;color:#8b693b;font-size:13px;margin-bottom:4px}
 .br-tip{text-align:center}
 @media(max-width:600px){.br-card{padding:16px 14px;border-radius:18px}.br-bar{gap:6px}}
+
+.ls-chips{margin:10px 0}.ls-w{display:inline-flex;align-items:center;gap:4px;font-size:14px}.ls-x{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:0 2px;color:#8b693b}.rd-doc{background:#fffdf5;border:2px solid var(--line);border-radius:18px;padding:14px 16px;min-width:0}

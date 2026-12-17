@@ -7,7 +7,7 @@ Object.assign(MS_I18N,{
 'br.empty':['没有可浏览的内容(检查筛选条件)','Inget att visa (kontrollera filtren)','Nothing to browse (check the filters)'],
 'br.infl':['变形','Böjning','Forms'],'br.ex':['例句','Exempel','Example'],'br.notes':['备注','Anteckningar','Notes'],'br.gram':['语法点','Grammatik','Grammar'],
 'br.open':['细看这一条','Granska denna','Study this one']});
-function msBrowseBtns(type){const S=MSV[type];return `<button class="btn" data-ms="browse">📖 ${esc(msT('br.browse'))}</button>`+(type==='vocab'?`<button class="btn" data-ms="open-all">${esc(msT(S.open?'br.collapse':'br.expand'))}</button>`:'')}
+function msBrowseBtns(type){const S=MSV[type];return `<button class="btn" data-ms="browse">📖 ${esc(msT('br.browse'))}</button>`+(type==='vocab'?`<button class="btn" data-ms="open-all">${esc(msT(S.open?'br.collapse':'br.expand'))}</button>`+msLessonBtn():'')}
 function msBrowseIds(type){const S=MSV[type];if(!S.browse)return [];return S.browse.ids.filter(id=>MS[type].some(x=>x.id===id))}
 function msBrowseItemHTML(type,it){const st=msStatus(msRev(type,it.id));const chips=`<div class="ms-chips">${type==='vocab'?msChip(it.gender,'g')+msChip(it.part_of_speech):''}${msChip(it.level,'lv')}${msChip(it.topic)}${msChip(msStatusLabel(st),'st-'+st)}</div>`;
  const sec=(k,h)=>h?`<div class="br-sec"><b>${esc(msT(k))}</b>${h}</div>`:'';

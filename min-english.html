@@ -139,6 +139,8 @@ body[data-profile="en"] .top .actions{margin-left:auto}body[data-profile="en"] .
 .br-mean{font-size:clamp(18px,3.6vw,22px);margin:12px 0;line-height:1.55}.br-sec{margin:12px 0;padding-top:10px;border-top:1px dashed var(--line)}.br-sec>b{display:block;color:#8b693b;font-size:13px;margin-bottom:4px}
 .br-tip{text-align:center}
 @media(max-width:600px){.br-card{padding:16px 14px;border-radius:18px}.br-bar{gap:6px}}
+
+.ls-chips{margin:10px 0}.ls-w{display:inline-flex;align-items:center;gap:4px;font-size:14px}.ls-x{border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;padding:0 2px;color:#8b693b}.rd-doc{background:#fffdf5;border:2px solid var(--line);border-radius:18px;padding:14px 16px;min-width:0}
 </style></head>
 <body><div class="app"><aside id="sidebar" class="sidebar" aria-label="Min English"><div class="sidebar-top"><button id="sidebarToggle" class="sidebar-toggle" aria-controls="sidebar" aria-expanded="true" aria-label="收起侧栏"></button></div><nav id="nav" aria-label="Min English"></nav><div class="side-bottom"><i lang="en">A little progress<br>every day</i><br>每天一点小进步</div></aside><button class="nav-overlay" id="navOverlay" aria-label="关闭导航"></button><main class="main"><div class="top" id="libraryToolbar"><button class="btn mobilemenu" id="menu" aria-controls="sidebar" aria-expanded="false">菜单</button><div class="actions"><details class="backup-menu"><summary class="btn">数据备份</summary><div class="backup-panel"><strong>保存你的学习数据</strong><p>内容保存在当前浏览器。换设备前,可保存备份文件,再在新设备恢复。</p><button class="btn" id="export">保存备份文件</button><button class="btn" id="importBtn">从备份文件恢复</button><small>恢复会替换当前的词库、句子库、文章库、复习记录和设置,请先保存现有备份。</small></div></details><input id="importFile" type="file" accept="application/json,.json" hidden></div></div><div id="content" class="board"></div><div id="toast" class="toast" role="status" aria-live="polite"></div><footer class="footer">Min English · 一点一点,学进生活里。<br>数据保存在当前浏览器 · 换设备或清理浏览器数据前,请先保存 JSON 备份</footer></main></div>
 <script>const MS_PROFILE_ID='en';
@@ -453,7 +455,7 @@ function msListBodyHTML(type){const rows=msRows(type),S=MSV[type];msListCache=ro
  return `<div class="ms-listhead"><label class="ms-chk"><input type="checkbox" data-ms="sel-all" ${rows.length&&rows.every(r=>S.sel.has(r.item.id))?'checked':''}> ${esc(msT('ui.select_all',rows.length))}</label></div>`+(rows.length?`<ul class="ms-list">${shown.map(msRowHTML).join('')}</ul>`+(rows.length>shown.length?`<button class="btn" data-ms="more">${esc(msT('ui.more',rows.length-shown.length))}</button>`:''):`<div class="empty ms-empty">${esc(msT(MS[type].length?'ui.no_match':'ui.empty_'+type))}</div>`)}
 let msListCache=[];
 function msListRefresh(type){const L=$('msList'),B=$('msBulk');if(L)L.innerHTML=msListBodyHTML(type);if(B)B.innerHTML=msBulkHTML(type)}
-function msListPage(type){const S=MSV[type],titleKey='nav.'+type;if(S.browse)return msBrowsePage(type);const posList=type==='vocab'?[...new Set(MS.vocab.map(x=>(x.part_of_speech||'').toLowerCase()).filter(Boolean))].sort():[];
+function msListPage(type){const S=MSV[type],titleKey='nav.'+type;if(type==='vocab'&&S.lesson)return msLessonPage();if(S.browse)return msBrowsePage(type);const posList=type==='vocab'?[...new Set(MS.vocab.map(x=>(x.part_of_speech||'').toLowerCase()).filter(Boolean))].sort():[];
  const sorts=[['created_desc',msT('so.created_desc')],['created_asc',msT('so.created_asc')],['updated_desc',msT('so.updated_desc')],['az',msT('so.az')],['level',msT('so.level')]].concat(type==='art'?[]:[['due',msT('so.due')]]);
  const stats=type==='art'?[['unread',msT('as.unread')],['reading',msT('as.reading')],['done',msT('as.done')]]:MS_STATUS.map(s=>[s,msStatusLabel(s)]);
  const head=msPageHead(msT(titleKey),esc(msT('ui.count',MS[type].length)),`<div class="ms-actions">${type==='art'?'':msBrowseBtns(type)}<button class="btn primary" data-ms="new">+ ${esc(msT('ui.new'))}</button><details class="ms-menu"><summary class="btn">${esc(msT('ui.export'))}</summary><div class="ms-menubox"><button class="btn" data-ms="export-all">${esc(msT('ui.export_all'))}</button><button class="btn" data-ms="export-filter">${esc(msT('ui.export_filter'))}</button><button class="btn" data-ms="export-sel">${esc(msT('ui.export_sel'))}</button><button class="btn" data-ms="template">${esc(msT('ui.template'))}</button></div></details><button class="btn" data-ms="goto-import">${esc(msT('ui.import'))}</button></div>`);
@@ -461,6 +463,7 @@ function msListPage(type){const S=MSV[type],titleKey='nav.'+type;if(S.browse)ret
 /* ---------- 列表交互 ---------- */
 function msFormRead(box){const o={};box.querySelectorAll('[data-f]').forEach(e=>o[e.dataset.f]=e.value);return o}
 function msListAction(type,a,el){const S=MSV[type],id=el&&el.dataset.id;
+ if(a==='lesson'||a.startsWith('ls-')){msLessonAction(a,el);return}
  if(a==='browse'||a==='open-all'||a.startsWith('br-')||a==='fav-br'){msBrowseAction(type,a,el);return}
  if(a==='new'){S.edit='new';S.msg='';msRender();const f=document.querySelector('.ms-form [data-f]');f&&f.focus();return}
  if(a==='edit'){S.edit=id;S.msg='';msRender();const f=document.querySelector('.ms-form');f&&f.scrollIntoView&&f.scrollIntoView({block:'nearest'});return}
@@ -640,7 +643,7 @@ function msReaderPage(){const id=MSV.art.read,it=MS.art.find(x=>x.id===id);if(!i
  const showZh=view==='sv-zh'||view==='all',showEn=view==='sv-en'||view==='all';const pct=sv.length?Math.round(Math.min(rd.progress,sv.length)/sv.length*100):0;
  const dlg=S.dlg?msDlgHTML(it):'';const due=msArticleDue(id);
  return `<div class="inside ms rd"><div class="ms-top"><button class="btn" data-ms="rd-back">← ${esc(msT('ui.back'))}</button><div class="filters ms-tabs">${[['sv',msT('rd.v_sv')],['sv-zh',msT('rd.v_zh')],['sv-en',msT('rd.v_en')],['all',msT('rd.v_all')]].map(([k,l])=>`<button class="filter ${view===k?'active':''}" data-ms="rd-view" data-k="${k}">${esc(l)}</button>`).join('')}</div></div><h1 class="page-title">${esc(it.title)}</h1><div class="ms-chips">${msChip(it.level,'lv')}${msChip(it.topic)}${rd.completed?msChip(msT('as.done'),'st-mastered'):''}${due?msChip(msT('rd.due'),'st-new'):''}<span class="ms-sub">${esc(msT('rd.progress',Math.min(rd.progress,sv.length),sv.length,pct))} · ${rd.minutes||0} ${esc(msT('ui.min'))}</span></div>${msBar(rd.progress,sv.length)}${msAudioHTML(id)}<p class="ms-sub">${esc(msT('rd.tip'))}</p>${dlg}
- <div class="rd-body">${sv.map((p,i)=>`<section class="rd-p ${i<rd.progress?'done':''}" data-p="${i}" id="rd-p${i}"><p class="rd-sv" lang="${MS_P.id}" data-p="${i}">${esc(p)}</p>${showZh&&zh[i]?`<p class="rd-tr">${esc(zh[i])}</p>`:''}${showEn&&en[i]?`<p class="rd-tr rd-en">${esc(en[i])}</p>`:''}<button class="ms-mark" data-ms="rd-mark" data-p="${i+1}">${esc(i+1===rd.progress?'✓ '+msT('rd.here'):msT('rd.mark'))}</button></section>`).join('')}</div>
+ ${msArtIsDoc(it)?`<div class="rd-body rd-doc">${msRich(it.swedish)}</div>`:`<div class="rd-body">${sv.map((p,i)=>`<section class="rd-p ${i<rd.progress?'done':''}" data-p="${i}" id="rd-p${i}"><p class="rd-sv" lang="${MS_P.id}" data-p="${i}">${esc(p)}</p>${showZh&&zh[i]?`<p class="rd-tr">${esc(zh[i])}</p>`:''}${showEn&&en[i]?`<p class="rd-tr rd-en">${esc(en[i])}</p>`:''}<button class="ms-mark" data-ms="rd-mark" data-p="${i+1}">${esc(i+1===rd.progress?'✓ '+msT('rd.here'):msT('rd.mark'))}</button></section>`).join('')}</div>`}
  <div class="panel rd-finish"><b>${esc(msT('rd.finish'))}</b><p class="ms-sub">${esc(msT('rd.finish_desc'))}</p><div class="vc-grades">${[0,1,2,3].map(g=>`<button class="vc-grade vc-g${g}" data-ms="rd-finish" data-g="${g}"><b>${esc(msT('gr.'+MS_GRADES[g]))}</b><small>${esc(msT('rv.days',msSrsNext(rd.review,g).interval||0))}</small></button>`).join('')}</div></div></div>`}
 function msDlgHTML(it){const d=MSV.art.dlg,k=d.kind;const f=(n,lab,val,wide,area)=>`<label class="ms-fld ${wide?'wide':''}"><span>${esc(msT('f.'+n))}</span>${area?`<textarea class="ms-in" data-df="${n}" rows="2">${esc(val||'')}</textarea>`:`<input class="ms-in" data-df="${n}" value="${esc(val||'')}" ${n==='swedish'?'lang="${MS_P.id}"':''}>`}</label>`;
  return `<div class="panel ms-dlg" role="dialog" aria-label="${esc(msT(k==='vocab'?'rd.add_word':'rd.add_sent'))}"><h2>${esc(msT(k==='vocab'?'rd.add_word':'rd.add_sent'))}</h2><div class="ms-grid">${f('swedish','',d.swedish,k==='sent',k==='sent')}${f('chinese','',d.chinese,k==='sent')}${f('english','',d.english,k==='sent')}${k==='vocab'?f('part_of_speech','',d.pos)+f('example','',d.example,true,true):f('grammar','',d.grammar)}</div><p class="ms-sub">${esc(msT('rd.dlg_note'))}</p><p class="ms-err" role="alert">${esc(d.msg||'')}</p><div class="ms-actions"><button class="btn primary" data-ms="rd-dlg-save">${esc(msT('ui.save'))}</button><button class="btn" data-ms="rd-dlg-cancel">${esc(msT('ui.cancel'))}</button></div></div>`}
@@ -896,7 +899,7 @@ Object.assign(MS_I18N,{
 'br.empty':['没有可浏览的内容(检查筛选条件)','Inget att visa (kontrollera filtren)','Nothing to browse (check the filters)'],
 'br.infl':['变形','Böjning','Forms'],'br.ex':['例句','Exempel','Example'],'br.notes':['备注','Anteckningar','Notes'],'br.gram':['语法点','Grammatik','Grammar'],
 'br.open':['细看这一条','Granska denna','Study this one']});
-function msBrowseBtns(type){const S=MSV[type];return `<button class="btn" data-ms="browse">📖 ${esc(msT('br.browse'))}</button>`+(type==='vocab'?`<button class="btn" data-ms="open-all">${esc(msT(S.open?'br.collapse':'br.expand'))}</button>`:'')}
+function msBrowseBtns(type){const S=MSV[type];return `<button class="btn" data-ms="browse">📖 ${esc(msT('br.browse'))}</button>`+(type==='vocab'?`<button class="btn" data-ms="open-all">${esc(msT(S.open?'br.collapse':'br.expand'))}</button>`+msLessonBtn():'')}
 function msBrowseIds(type){const S=MSV[type];if(!S.browse)return [];return S.browse.ids.filter(id=>MS[type].some(x=>x.id===id))}
 function msBrowseItemHTML(type,it){const st=msStatus(msRev(type,it.id));const chips=`<div class="ms-chips">${type==='vocab'?msChip(it.gender,'g')+msChip(it.part_of_speech):''}${msChip(it.level,'lv')}${msChip(it.topic)}${msChip(msStatusLabel(st),'st-'+st)}</div>`;
  const sec=(k,h)=>h?`<div class="br-sec"><b>${esc(msT(k))}</b>${h}</div>`:'';
@@ -928,6 +931,96 @@ if(typeof document!=='undefined'){
   if(e.key==='ArrowRight')msBrowseAction(t,'br-next');else if(e.key==='ArrowLeft')msBrowseAction(t,'br-prev');else if(e.key==='Escape')msBrowseAction(t,'br-close')});
  let sx=0,sy=0,ok=false;document.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];ok=!!(t&&msBrowseActive()&&!(e.target.closest&&e.target.closest('.rc-tbl,input,textarea,select')));if(ok){sx=t.clientX;sy=t.clientY}},{passive:true});
  document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches&&e.changedTouches[0],ty=msBrowseActive();if(!t||!ty)return;const dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dy)<50)msBrowseAction(ty,dx<0?'br-next':'br-prev')},{passive:true})}
+
+/* 学习包:选词 → 生成给 Claude 的"瑞典语老师"提示词 → 把回复整段贴回 → 拆成三篇保存到文章库。
+   App 自己不调用 AI,写文章的是 Claude;这里负责出题(提示词)和收货(解析、保存)。 */
+const MS_LS_MAX=30,MS_LS_TOPIC='学习包',MS_LS_TOPIC_DOC='学习包·解析';
+const MS_LS_LV={A1:'A1(初学者)',A2:'A2(SFI C 级左右)',B1:'B1',B2:'B2',C1:'C1',C2:'C2'};
+Object.assign(MS_I18N,{
+'ls.btn':['学习包','Lektionspaket','Study pack'],'ls.title':['学习包','Lektionspaket','Study pack'],
+'ls.sub':['把要背的单词交给 Claude,得到词义解析和两篇短文,再贴回这里保存。','Ge orden till Claude, få en ordförklaring och två korta texter, och klistra tillbaka här.','Give the words to Claude, get a word analysis and two short texts, then paste them back here.'],
+'ls.words':['{0} 个单词','{0} ord','{0} words'],'ls.cut':['还有 {0} 个没放进来(一次最多 {1} 个)','{0} ord fick inte plats (högst {1} åt gången)','{0} more not included (max {1} at a time)'],
+'ls.rm':['移除','Ta bort','Remove'],'ls.level':['我的水平','Min nivå','My level'],
+'ls.step1':['① 复制提示词','① Kopiera instruktionen','① Copy the prompt'],'ls.step1d':['粘贴给 Claude(任意对话都行),它会按固定格式回复三份文档。','Klistra in hos Claude (valfri chatt), så svarar den med tre dokument i fast format.','Paste it to Claude (any chat); it replies with three documents in a fixed format.'],
+'ls.copy':['复制提示词','Kopiera instruktionen','Copy prompt'],'ls.copied':['已复制提示词','Kopierat','Prompt copied'],'ls.copyfail':['自动复制失败,请在“查看提示词”里长按全选再复制','Kopiering misslyckades – markera texten under “Visa instruktionen”','Copy failed – select the text under “Show prompt”'],
+'ls.show':['查看提示词','Visa instruktionen','Show prompt'],
+'ls.step2':['② 把 Claude 的回复整段贴到这里','② Klistra in Claudes svar här','② Paste Claude’s reply here'],
+'ls.ph':['贴上含 ===文档1:词义解析=== 等标记的完整回复','Klistra in hela svaret med markeringarna ===文档1:… ===','Paste the whole reply, including the ===文档1:… === markers'],
+'ls.save':['拆成三篇并保存到文章库','Dela upp och spara i artiklar','Split into three and save to Articles'],
+'ls.nodoc':['没有找到文档标记。请确认贴的是完整回复,里面要有 ===文档1:… ===','Hittade inga dokumentmarkeringar. Klistra in hela svaret.','No document markers found. Paste the full reply, including the ===文档1:… === lines.'],
+'ls.saved':['已保存 {0} 篇到文章库','{0} sparade i artiklar','{0} saved to Articles'],'ls.partial':['只找到 {0} 篇,缺少的可以让 Claude 补写后再贴一次','Bara {0} hittades – be Claude komplettera','Only {0} found – ask Claude for the rest and paste again'],
+'ls.back':['返回词库','Tillbaka till ordlistan','Back to vocabulary'],'ls.d1':['词义解析','Ordförklaring','Word analysis'],'ls.d2':['中瑞混杂','Blandad kinesiska/svenska','Mixed Chinese/Swedish'],'ls.d3':['全瑞典语','Helt på svenska','All Swedish'],
+'ls.empty':['没有可用的单词。先在词库里勾选几个词,或调整筛选。','Inga ord. Markera några ord eller ändra filtret.','No words. Tick some words or change the filter.']});
+function msLessonBtn(){return MS_P.id==='en'?'':`<button class="btn" data-ms="lesson">📚 ${esc(msT('ls.btn'))}</button>`}
+function msLessonLevel(){const S=MSV.vocab.lesson,l=(S&&S.level)||MS.settings.lessonLevel||MS.settings.level||'A1';return MS_LEVELS.includes(l)?l:'A1'}
+function msLessonStart(){const S=MSV.vocab;let ids=[...S.sel].filter(id=>MS.vocab.some(x=>x.id===id));if(!ids.length)ids=msRows('vocab').map(r=>r.item.id);
+ S.lesson={ids:ids.slice(0,MS_LS_MAX),cut:Math.max(0,ids.length-MS_LS_MAX),paste:'',level:null};S.lesson.level=msLessonLevel()}
+function msLessonItems(){const S=MSV.vocab.lesson;return S?S.ids.map(id=>MS.vocab.find(x=>x.id===id)).filter(Boolean):[]}
+/* ---------- 提示词 ---------- */
+function msLessonPrompt(items,level){const lv=MS_LS_LV[level]||level||'A1';
+ const words=items.map((it,i)=>(i+1)+'. '+it.swedish+(it.gender?'('+it.gender+')':'')+' — '+(it.chinese||it.english||'')+(it.part_of_speech?'('+it.part_of_speech+')':'')).join('\n');
+ return ['你是一名中、瑞双语母语者,是一位有着多年瑞典语教学经验的专业老师。你的教学理念是:让学生认识到学习瑞典语不仅仅是掌握一种语言工具,更是理解一种北欧式的生活方式和思维逻辑。',
+ '你致力于培养学生的瑞典语母语者思维,让学生脱离机械的翻译式学习,指引学生以 Native Speaker 的视角去感知语言。例如:',
+ '- 词义深度:解释单词时不只给出中文对等词。比如 lagom 不只是“适度”,而是“不多不少、刚刚好”的社会文化契合感;fika 是一种社交仪式,而不是简单的喝咖啡。',
+ '- 空间与介词:母语者看到 i 想到的是一个容器或封闭空间;看到 på 想到的是一个表面或一种依附状态。',
+ '最核心的要义:用瑞典语母语者思维引导学生思考,让学生真正走进瑞典语词汇背后隐含的文化意义。','',
+ '现在我需要你帮我背单词。我的瑞典语水平大约是:'+lv+'。下面是今天要背的 '+items.length+' 个单词(破折号后是我词库里已有的中文意思):','',words,'',
+ '请一次性完成下面三份文档。三份文档都直接写在回复里,不要创建文件。文档之间用下面的分隔标记,标记单独占一行、原样输出(包括等号和冒号),方便我整段复制:','',
+ '===文档1:词义解析===',
+ '第一份:词义深度解析。逐个解释每个单词:核心语感、文化背景、典型搭配,并各配一个简单例句(附中文翻译)。如果这批词里有意义相近的词(例如 titta、se、kolla),单独写一节“近义词辨析”,讲清它们在语感和使用场景上的细微区别。用 Markdown 书写(# 标题、**粗体**、- 列表、| 表格 |),不要用 HTML。','',
+ '===文档2:中瑞混杂===',
+ '第二份:形式一(中瑞混杂)的短文。要背诵的重点词汇用瑞典语书写,其他辅助词用中文书写。','',
+ '===文档3:全瑞典语===',
+ '第三份:形式二(全瑞典语)的短文。全篇使用瑞典语。正文写完后,单独一行写 ---中文翻译---,再给出完整的中文翻译,段落数与正文一致。','',
+ '两篇短文的共同要求:',
+ '- 今天的所有单词都要用到,每个至少一次;需要变形时用正确的形式。',
+ '- 除了要背诵的词,其余单词尽量简单,不超过我的水平('+lv+');全瑞典语短文用短句和常见词。',
+ '- 篇幅:中文约 150–250 字(瑞典语约 80–150 词),分 2–4 段,段落之间空一行。',
+ '- 正文是纯文本,不要加粗,不要在括号里加注释。'].join('\n')}
+/* ---------- 解析 Claude 的回复 ---------- */
+function msLessonParse(raw){const lines=String(raw||'').replace(/\r\n?/g,'\n').split('\n').filter(l=>!/^\s*```/.test(l)),docs={};let cur=0;
+ for(const l of lines){const m=l.match(/^\s*[=＝]{2,}\s*文档\s*([123１２３])\s*[:：]?[^\n]*$/);
+  if(m){const d=m[1];cur='123'.includes(d)?Number(d):'１２３'.indexOf(d)+1;docs[cur]=[];continue}
+  if(cur)docs[cur].push(l)}
+ const out={};
+ Object.keys(docs).forEach(k=>{let body=docs[k].join('\n').replace(/\s*[=＝]{2,}\s*$/,'').trim(),tr='';
+  if(k!=='1'){const i=body.search(/^\s*-{2,}\s*中文翻译\s*-{2,}\s*$/m);if(i>=0){tr=body.slice(i).replace(/^\s*-{2,}\s*中文翻译\s*-{2,}\s*/,'').trim();body=body.slice(0,i).trim()}}
+  if(body)out[k]={body,tr}});
+ return out}
+function msLessonSave(){const S=MSV.vocab.lesson,d=msLessonParse(S.paste),found=[1,2,3].filter(n=>d[n]);
+ if(!found.length){S.msg=msT('ls.nodoc');return 0}
+ const day=msToday(),lv=msLessonLevel(),words=msLessonItems().map(x=>x.swedish).join(', ');let ok=0,errs=[];
+ found.forEach(n=>{const r=msAdd('art',{title:'学习包 '+day+' · '+msT('ls.d'+n),swedish:d[n].body,chinese:d[n].tr,level:lv,topic:n===1?MS_LS_TOPIC_DOC:MS_LS_TOPIC,notes:words});if(r.ok)ok++;else errs=errs.concat(r.errors)});
+ if(!ok){S.msg=errs.join(';');return 0}
+ return {ok,total:found.length}}
+function msArtIsDoc(it){return !!it&&it.topic===MS_LS_TOPIC_DOC}
+/* ---------- 页面 ---------- */
+function msLessonPage(){const S=MSV.vocab.lesson,items=msLessonItems(),lv=msLessonLevel();
+ const head=`<div class="inside ms"><div class="br-bar"><button class="btn" data-ms="ls-close">← ${esc(msT('ls.back'))}</button></div><h1 class="page-title">📚 ${esc(msT('ls.title'))}</h1><p class="ms-sub">${esc(msT('ls.sub'))}</p>`;
+ if(!items.length)return head+`<div class="panel"><div class="empty ms-empty">${esc(msT('ls.empty'))}</div></div></div>`;
+ const chips=items.map(it=>`<span class="ms-chip ls-w" lang="sv">${esc(it.swedish)}<button class="ls-x" data-ms="ls-rm" data-id="${esc(it.id)}" aria-label="${esc(msT('ls.rm'))}">×</button></span>`).join('');
+ const prompt=msLessonPrompt(items,lv);
+ return head+`<div class="panel"><b>${esc(msT('ls.words',items.length))}</b>${S.cut?` <span class="ms-sub">${esc(msT('ls.cut',S.cut,MS_LS_MAX))}</span>`:''}<div class="ms-chips ls-chips">${chips}</div>
+ <label class="ms-fld"><span>${esc(msT('ls.level'))}</span><select class="ms-in" id="lsLevel">${msOpts(MS_LEVELS.map(l=>[l,MS_LS_LV[l]]),lv)}</select></label></div>
+ <div class="panel"><h2>${esc(msT('ls.step1'))}</h2><p class="ms-sub">${esc(msT('ls.step1d'))}</p><div class="ms-actions"><button class="btn primary" data-ms="ls-copy">${esc(msT('ls.copy'))}</button></div>
+ <details class="ms-more"><summary>${esc(msT('ls.show'))}</summary><textarea class="ms-in ms-big" id="lsPrompt" rows="12" readonly>${esc(prompt)}</textarea></details></div>
+ <div class="panel"><h2>${esc(msT('ls.step2'))}</h2><textarea class="ms-in ms-big" id="lsPaste" rows="10" placeholder="${esc(msT('ls.ph'))}">${esc(S.paste||'')}</textarea><p class="ms-err" role="alert">${esc(S.msg||'')}</p><div class="ms-actions"><button class="btn primary" data-ms="ls-save">${esc(msT('ls.save'))}</button></div></div></div>`}
+async function msLessonCopy(){const p=msLessonPrompt(msLessonItems(),msLessonLevel());let ok=false;
+ try{await navigator.clipboard.writeText(p);ok=true}catch{}
+ if(!ok){const ta=$('lsPrompt');if(ta){const d=ta.closest('details');if(d)d.open=true;try{ta.focus();ta.select();ok=document.execCommand('copy')}catch{}}}
+ toast(msT(ok?'ls.copied':'ls.copyfail'))}
+function msLessonAction(a,el){const S=MSV.vocab;
+ if(a==='lesson'){msLessonStart();S.browse=null;msRender();try{window.scrollTo(0,0)}catch{}return}
+ if(!S.lesson)return;
+ if(a==='ls-close'){S.lesson=null;msRender();return}
+ if(a==='ls-rm'){S.lesson.ids=S.lesson.ids.filter(i=>i!==el.dataset.id);msRender();return}
+ if(a==='ls-copy'){msLessonCopy();return}
+ if(a==='ls-save'){const ta=$('lsPaste');if(ta)S.lesson.paste=ta.value;S.lesson.msg='';const r=msLessonSave();
+  if(!r){msRender();return}
+  S.lesson=null;toast(r.ok<3?msT('ls.partial',r.ok):msT('ls.saved',r.ok));go('ms-art')}}
+if(typeof document!=='undefined'){
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='lsPaste'&&MSV.vocab.lesson)MSV.vocab.lesson.paste=e.target.value});
+ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lsLevel'||!MSV.vocab.lesson)return;MSV.vocab.lesson.level=t.value;MS.settings.lessonLevel=t.value;msStore('settings');msRender()})}
 
 /* 词典式详解:音标、词源、详解(义项/搭配/例句)、关联词。文字先转义再做轻量排版,不执行任何 HTML。 */
 function msExtractIpa(s){const m=String(s||'').match(/\/[^\/\n]{1,60}\//g)||[];return m.find(x=>/[ˈˌəɪʊæɑɔʌθðʃʒŋɜɒɛ]/.test(x))||''}

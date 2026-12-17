@@ -44,7 +44,7 @@ function msListBodyHTML(type){const rows=msRows(type),S=MSV[type];msListCache=ro
  return `<div class="ms-listhead"><label class="ms-chk"><input type="checkbox" data-ms="sel-all" ${rows.length&&rows.every(r=>S.sel.has(r.item.id))?'checked':''}> ${esc(msT('ui.select_all',rows.length))}</label></div>`+(rows.length?`<ul class="ms-list">${shown.map(msRowHTML).join('')}</ul>`+(rows.length>shown.length?`<button class="btn" data-ms="more">${esc(msT('ui.more',rows.length-shown.length))}</button>`:''):`<div class="empty ms-empty">${esc(msT(MS[type].length?'ui.no_match':'ui.empty_'+type))}</div>`)}
 let msListCache=[];
 function msListRefresh(type){const L=$('msList'),B=$('msBulk');if(L)L.innerHTML=msListBodyHTML(type);if(B)B.innerHTML=msBulkHTML(type)}
-function msListPage(type){const S=MSV[type],titleKey='nav.'+type;if(S.browse)return msBrowsePage(type);const posList=type==='vocab'?[...new Set(MS.vocab.map(x=>(x.part_of_speech||'').toLowerCase()).filter(Boolean))].sort():[];
+function msListPage(type){const S=MSV[type],titleKey='nav.'+type;if(type==='vocab'&&S.lesson)return msLessonPage();if(S.browse)return msBrowsePage(type);const posList=type==='vocab'?[...new Set(MS.vocab.map(x=>(x.part_of_speech||'').toLowerCase()).filter(Boolean))].sort():[];
  const sorts=[['created_desc',msT('so.created_desc')],['created_asc',msT('so.created_asc')],['updated_desc',msT('so.updated_desc')],['az',msT('so.az')],['level',msT('so.level')]].concat(type==='art'?[]:[['due',msT('so.due')]]);
  const stats=type==='art'?[['unread',msT('as.unread')],['reading',msT('as.reading')],['done',msT('as.done')]]:MS_STATUS.map(s=>[s,msStatusLabel(s)]);
  const head=msPageHead(msT(titleKey),esc(msT('ui.count',MS[type].length)),`<div class="ms-actions">${type==='art'?'':msBrowseBtns(type)}<button class="btn primary" data-ms="new">+ ${esc(msT('ui.new'))}</button><details class="ms-menu"><summary class="btn">${esc(msT('ui.export'))}</summary><div class="ms-menubox"><button class="btn" data-ms="export-all">${esc(msT('ui.export_all'))}</button><button class="btn" data-ms="export-filter">${esc(msT('ui.export_filter'))}</button><button class="btn" data-ms="export-sel">${esc(msT('ui.export_sel'))}</button><button class="btn" data-ms="template">${esc(msT('ui.template'))}</button></div></details><button class="btn" data-ms="goto-import">${esc(msT('ui.import'))}</button></div>`);
@@ -52,6 +52,7 @@ function msListPage(type){const S=MSV[type],titleKey='nav.'+type;if(S.browse)ret
 /* ---------- 列表交互 ---------- */
 function msFormRead(box){const o={};box.querySelectorAll('[data-f]').forEach(e=>o[e.dataset.f]=e.value);return o}
 function msListAction(type,a,el){const S=MSV[type],id=el&&el.dataset.id;
+ if(a==='lesson'||a.startsWith('ls-')){msLessonAction(a,el);return}
  if(a==='browse'||a==='open-all'||a.startsWith('br-')||a==='fav-br'){msBrowseAction(type,a,el);return}
  if(a==='new'){S.edit='new';S.msg='';msRender();const f=document.querySelector('.ms-form [data-f]');f&&f.focus();return}
  if(a==='edit'){S.edit=id;S.msg='';msRender();const f=document.querySelector('.ms-form');f&&f.scrollIntoView&&f.scrollIntoView({block:'nearest'});return}

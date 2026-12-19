@@ -15,7 +15,7 @@ const rid=doc.querySelector('[data-ms="ls-rm"]').dataset.id;clickMs('ls-rm',rid)
 // prompt content
 const ta=doc.getElementById('lsPrompt');assert(ta,'prompt textarea');const pr=ta.value;
 assert(/A1\(初学者\)/.test(pr),'default level A1');assert(pr.includes('===文档1:词义解析===')&&pr.includes('===文档2:中瑞混杂===')&&pr.includes('===文档3:全瑞典语===')&&pr.includes('---中文翻译---'));
-assert(/titta|se|kolla/.test(pr)&&/Native Speaker/.test(pr)&&/lagom/.test(pr)&&/fika/.test(pr));
+assert(pr.includes('词源')&&pr.includes('不要编造'),'etymology requested');assert(/titta|se|kolla/.test(pr)&&/Native Speaker/.test(pr)&&/lagom/.test(pr)&&/fika/.test(pr));
 // level change persists and changes the prompt
 w.eval('1');const sel=doc.getElementById('lsLevel');sel.value='B1';sel.dispatchEvent(new w.Event('change',{bubbles:true}));
 assert(doc.getElementById('lsPrompt').value.includes('B1'),'level in prompt');assert.equal(c.ms().settings.lessonLevel,'B1');assert.equal(c.ms().settings.level,'A1','daily level untouched');
